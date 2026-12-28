@@ -18,7 +18,7 @@ what is still open.
 | Picking up IdP-initiated OIDC login or rebasing PR #3678 / `oidc_idp_init2` | `oidc-idp-initiated-login.md` |
 | Asked why the docs describe `allow_idp_initiated` but the option does not exist | `oidc-idp-initiated-login.md` |
 | Adding `nonce` to the OIDC flow | `oidc-idp-initiated-login.md` |
-| Starting per-team template visibility (a new RBAC permission bit) | `template-visibility-rbac.md` |
+| Setting up teams that see and run only some templates, or changing project roles | `template-visibility-rbac.md` |
 | Changing read-side permission checks on templates, tasks, schedules, events or websocket updates | `template-visibility-rbac.md` |
 | Touching global roles, `global_permissions`, the admin flag, `globalPermissionMiddleware` or the "last administrator" rule | `global-roles-and-permissions.md` |
 | Asked which API route needs which global permission, or why role CRUD still lives in `pro_impl` | `global-roles-and-permissions.md` |

@@ -168,7 +168,7 @@ export default {
     // so the props are read directly.
     allowActions() {
       if (this.projectId) {
-        return this.can(USER_PERMISSIONS.manageProjectResources);
+        return this.can(USER_PERMISSIONS.manageProjectUsers);
       }
       return hasGlobalPermission(this.user, GLOBAL_PERMISSIONS.manageRoles);
     },

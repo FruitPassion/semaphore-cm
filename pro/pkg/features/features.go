@@ -7,9 +7,9 @@ import (
 	"github.com/semaphoreui/semaphore/pro_interfaces"
 )
 
-// GetFeatures is the open-source stub: no Pro feature is available in this build.
+// GetFeatures lists what this build offers beyond the base: the roles of a project.
 func GetFeatures(user *db.User, plan string) pro_interfaces.Features {
-	return pro_interfaces.Features{}
+	return pro_interfaces.Features{CustomRolesManagement: true}
 }
 
 // CurrentPlan is the plan of an active license, or "" when there is none or it is in any other

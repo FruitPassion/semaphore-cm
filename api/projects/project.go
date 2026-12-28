@@ -44,13 +44,7 @@ func ProjectMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		var permissions db.ProjectUserPermission
-		for _, role := range member.Roles {
-			permissions |= role.Permissions
-		}
-		for _, mapped := range member.MappedRoles {
-			permissions |= mapped.RolePermissions
-		}
+		permissions := member.Permissions()
 
 		if helpers.HasParam("template_id", r) {
 			templateID, templateOk := helpers.GetIntParamOrAbort("template_id", w, r)

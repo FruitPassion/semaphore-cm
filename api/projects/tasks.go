@@ -81,6 +81,45 @@ func sanitizeClientTask(task db.Task) db.Task {
 	return task
 }
 
+// runsOnGrantOnly is true for a member whose right to start a task comes from a grant on its template
+// alone: the roles of the member give neither run nor resource management on the project.
+func runsOnGrantOnly(r *http.Request, user *db.User) bool {
+	if user.Admin {
+		return false
+	}
+	member := helpers.GetFromContext(r, "projectMember").(db.ProjectMember)
+	return member.Permissions()&(db.CanRunProjectTasks|db.CanManageProjectResources) == 0
+}
+
+// checkGrantedTask keeps a task started through a template grant to what the template offers. Without it
+// the task could run another playbook of the repository, or set any variable, such as the connection
+// settings of Ansible.
+func checkGrantedTask(task db.Task, tpl db.Template) error {
+	if task.Playbook != "" {
+		return common_errors.NewValidationError("your role cannot change the playbook of this template")
+	}
+
+	allowed := make(map[string]bool, len(tpl.SurveyVars))
+	for _, v := range tpl.SurveyVars {
+		allowed[v.Name] = true
+	}
+	for _, raw := range []string{task.Environment, task.Secret} {
+		if raw == "" {
+			continue
+		}
+		var vars map[string]any
+		if err := json.Unmarshal([]byte(raw), &vars); err != nil {
+			return common_errors.NewValidationError("task variables must be a JSON object")
+		}
+		for name := range vars {
+			if !allowed[name] {
+				return common_errors.NewValidationError("your role can set only the survey variables of this template")
+			}
+		}
+	}
+	return nil
+}
+
 func (c *TaskController) AddTask(w http.ResponseWriter, r *http.Request) {
 	project := helpers.GetFromContext(r, "project").(db.Project)
 	user := helpers.GetFromContext(r, "user").(*db.User)
@@ -90,6 +129,13 @@ func (c *TaskController) AddTask(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		helpers.WriteError(w, err)
 		return
+	}
+
+	if runsOnGrantOnly(r, user) {
+		if err = checkGrantedTask(taskObj, tpl); err != nil {
+			helpers.WriteError(w, err)
+			return
+		}
 	}
 
 	if err = db.ValidateTaskSurveyValues(tpl.SurveyVars, taskObj.Environment, taskObj.Secret); err != nil {

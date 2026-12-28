@@ -1,6 +1,7 @@
 import './setup';
 import { expect } from 'chai';
 import EventBus from '@/event-bus';
+import { USER_PERMISSIONS } from '@/lib/constants';
 import mockAxios, { httpError } from './helpers/axiosMock';
 
 describe('Roles.vue', () => {
@@ -48,6 +49,14 @@ describe('Roles.vue', () => {
     });
     expect(project(false)).to.equal(false);
     expect(project(true)).to.equal(true);
+  });
+
+  it('asks the permission to manage users inside a project', () => {
+    const asked = [];
+    Roles.methods.allowActions.call({
+      projectId: 7, user: { admin: false }, can: (p) => asked.push(p),
+    });
+    expect(asked).to.deep.equal([USER_PERMISSIONS.manageProjectUsers]);
   });
 
   it('asks again with the impact when the role is assigned', async () => {

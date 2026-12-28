@@ -35,3 +35,14 @@ type ProjectMember struct {
 	Roles       []Role
 	MappedRoles []MappedRole
 }
+
+// Permissions is what the roles of the member give on the whole project, without the grants on objects.
+func (m ProjectMember) Permissions() (permissions ProjectUserPermission) {
+	for _, role := range m.Roles {
+		permissions |= role.Permissions
+	}
+	for _, mapped := range m.MappedRoles {
+		permissions |= mapped.RolePermissions
+	}
+	return
+}
