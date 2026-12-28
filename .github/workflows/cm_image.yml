@@ -1,0 +1,34 @@
+# Publishes the server image of this fork: git tag cm-v2.20.26-1 && git push origin cm-v2.20.26-1
+name: CM Image
+
+'on':
+  push:
+    tags:
+      - cm-v*
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Login to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push
+        run: |
+          IMAGE="ghcr.io/fruitpassion/semaphore-cm:${GITHUB_REF_NAME}"
+          docker build -f deployment/docker/server/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$IMAGE" .
+          docker push "$IMAGE"
