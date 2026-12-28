@@ -36,7 +36,7 @@
       </v-btn>
     </v-toolbar>
 
-    <TeamMenu v-if="isPro" :project-id="projectId" :system-info="systemInfo" />
+    <TeamMenu :project-id="projectId" :system-info="systemInfo" />
 
     <v-divider style="margin-top: -1px" />
 
@@ -122,12 +122,6 @@ export default {
       saving: Promise.resolve(),
       pendingSaves: 0,
     };
-  },
-
-  computed: {
-    isPro() {
-      return (process.env.VUE_APP_BUILD_TYPE || '').startsWith('pro_');
-    },
   },
 
   async created() {

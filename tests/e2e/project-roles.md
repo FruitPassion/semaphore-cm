@@ -3,8 +3,8 @@
 Cases run in order and share the fixture. `P` is the project ID, `A` and `X` the IDs of the
 templates **App** and **Proxmox**.
 
-⚠️ Draft: the API results were observed on a stand built from this change; the UI steps of cases
-1 and 2 were not clicked through.
+⚠️ Cases 1 and 2 were clicked through on the community build, case 3 was run through the API on an
+earlier build of this change. Case 4 is covered by a Go test only.
 
 ## Fixture
 
