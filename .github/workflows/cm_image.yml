@@ -1,4 +1,4 @@
-# Publishes the server image of this fork: git tag cm-v2.20.26-1 && git push origin cm-v2.20.26-1
+# Publishes the server image of this fork: git tag cm-v2.20.26-2 && git push origin cm-v2.20.26-2
 name: CM Image
 
 'on':
@@ -20,15 +20,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Login to GitHub Container Registry
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Not `docker push`: ghcr.io refused the image after it took the attestation.
       - name: Build and push
-        run: |
-          IMAGE="ghcr.io/fruitpassion/semaphore-cm:${GITHUB_REF_NAME}"
-          docker build -f deployment/docker/server/Dockerfile \
-            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
-            -t "$IMAGE" .
-          docker push "$IMAGE"
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          # The checkout, not the Git context of the action: the build reads the version from .git.
+          context: .
+          file: deployment/docker/server/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ghcr.io/fruitpassion/semaphore-cm:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
