@@ -528,23 +528,13 @@ func (d *SqlDb) AddTotpVerification(userID int, url string, recoveryHash string)
 	totp.RecoveryHash = recoveryHash
 	totp.Created = db.GetParsedTime(tz.Now())
 
-	res, err := d.exec(
+	totp.ID, err = d.insert(
+		"id",
 		"insert into user__totp (user_id, url, recovery_hash, created) values (?, ?, ?, ?)",
 		totp.UserID,
 		totp.URL,
 		totp.RecoveryHash,
 		totp.Created)
-
-	if err != nil {
-		return
-	}
-
-	id, err := res.LastInsertId()
-	if err != nil {
-		return
-	}
-
-	totp.ID = int(id)
 
 	return
 }
